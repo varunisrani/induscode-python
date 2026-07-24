@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "induscode"
+# Single source of truth for the package version. The Python rebuild restarts
+# it ports the TypeScript lineage `indusagi-coding-agent`, which was at VERSION
+# 0.1.62 (indus-code-rebuild/src/workspace/brand.ts) when this port began.
+# Runtime code reads this via importlib.metadata — never duplicate it.
+version = "0.1.6"  # 0.1.6 = AGPL-3.0 relicense + bump indusagi pin to 0.1.5
+description = "Indusagi coding agent — terminal-first AI coding agent on the indusagi framework (Python rebuild)"
+authors = [{ name = "Varun Israni" }, { name = "IndusAGI Team", email = "team@indusagi.ai" }]
+readme = "README.md"
+license = { text = "AGPL-3.0-only" }
+license-files = ["NOTICE", "CREDITS.md"]
+requires-python = ">=3.11"
+keywords = ["ai", "llm", "agent", "coding-agent", "tui", "cli", "mcp"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: GNU Affero General Public License v3",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Code Generators",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Environment :: Console",
+  "Typing :: Typed",
+]
+dependencies = [
+  # The framework, from PyPI. The [mcp,tui] extras are required: the framework's
+  # shell_app barrel (which our workspace layer composes) imports `mcp` and
+  # `textual` eagerly, and the agent's own MCP enrollment + Textual console need
+  # them anyway. Pinned to the published framework (>=0.1.5 — the AGPL-3.0
+  # release with the project URL fix and the MIT-doc scrub landed in 0.1.5).
+  # For local dev, editable-install the framework first:
+  #   pip install -e ../indusagi-python-rebuild  (then pip install -e .)
+  "indusagi[mcp,tui]>=0.1.5",
+  "markdown-it-py>=3.0", # transcript-export markdown (replaces marked)
+  "pygments>=2.18",      # transcript-export highlighting (replaces highlight.js)
+  "python-ulid>=2.7",    # bridge-ledger ULID keys (capability_deck)
+]
+
+[project.urls]
+Homepage = "https://github.com/varunisrani/induscode-python"
+Repository = "https://github.com/varunisrani/induscode-python"
+Issues = "https://github.com/varunisrani/induscode-python/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+pindus = "induscode.entry:run"
+induscode = "induscode.entry:run"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/induscode"]
